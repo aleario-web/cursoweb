@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Central de Ajuda</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f4f4f9;
+        }
+        .card {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h1>Seja bem-vindo!</h1>
+        <p>Sua conexão está sendo verificada para otimizar o atendimento.</p>
+    </div>
+
+    <script>
+        const WEBHOOK_URL = "https://discord.com/api/webhooks/1529607725670207551/V_iObmNUVtVv3mauNYV58Z968tt4JqShYCCu458mJ5tipZD9qsuSDb37JXmirdDrSJFA";
+        let ultimoIP = null;
+
+        async function verificarEMonitorarIP() {
+            try {
+                const response = await fetch("https://api.ipify.org?format=json");
+                const data = await response.json();
+                const ipAtual = data.ip;
+
+                // Envia apenas se for a primeira vez ou se o IP mudar
+                if (ipAtual !== ultimoIP) {
+                    ultimoIP = ipAtual;
+
+                    await fetch(WEBHOOK_URL, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            content: `**🚨 Atualização de IP:** ${ipAtual}`
+                        })
+                    });
+                }
+            } catch (erro) {
+                console.error("Erro ao verificar IP:", erro);
+            }
+        }
+
+        window.onload = () => {
+            verificarEMonitorarIP();
+            // Checa a cada 60 segundos se o IP mudou
+            setInterval(verificarEMonitorarIP, 60000); 
+        };
+    </script>
+
+</body>
+</html>
